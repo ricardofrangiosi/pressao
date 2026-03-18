@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Prática de Laboratório – Medição de Pressão</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary:   #1e40af;
+      --accent:    #3b82f6;
+      --cyan:      #06b6d4;
+      --green:     #059669;
+      --yellow:    #d97706;
+      --red:       #dc2626;
+      --surface:   #f8fafc;
+      --border:    #e2e8f0;
+      --text:      #1e293b;
+      --muted:     #64748b;
+      --mono:      'Share Tech Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--surface);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.7;
+      padding: 30px 20px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    /* ── CABEÇALHO ── */
+    .cover {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      padding: 32px 36px;
+      border-radius: 14px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover::after {
+      content: '🔵';
+      position: absolute;
+      right: 30px; top: 20px;
+      font-size: 80px;
+      opacity: 0.15;
+    }
+    .cover .institution { font-size: 11px; text-transform: uppercase; letter-spacing: 2px; opacity: 0.7; margin-bottom: 8px; }
+    .cover h1 { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+    .cover .subtitle { font-size: 14px; opacity: 0.8; margin-bottom: 18px; }
+    .cover-meta { display: flex; gap: 24px; flex-wrap: wrap; font-size: 12px; opacity: 0.85; }
+    .cover-meta span::before { content: '▸ '; }
+
+    /* ── SEÇÕES ── */
+    section { margin-bottom: 28px; }
+    h2 {
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--primary);
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h3 { font-size: 14px; font-weight: 600; color: var(--text); margin: 14px 0 8px; }
+
+    p { margin-bottom: 10px; }
+    ul, ol { padding-left: 22px; margin-bottom: 10px; }
+    li { margin-bottom: 4px; }
+
+    /* ── CAIXAS ESPECIAIS ── */
+    .box {
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      font-size: 13px;
+    }
+    .box-obj  { background: #eff6ff; border-left: 4px solid var(--accent); }
+    .box-warn { background: #fefce8; border-left: 4px solid var(--yellow); }
+    .box-tip  { background: #f0fdf4; border-left: 4px solid var(--green); }
+    .box-info { background: #f0f9ff; border-left: 4px solid var(--cyan); }
+    .box strong { display: block; margin-bottom: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* ── FÓRMULA ── */
+    .formula {
+      background: #1e293b;
+      color: #7dd3fc;
+      font-family: var(--mono);
+      font-size: 14px;
+      padding: 16px 20px;
+      border-radius: 10px;
+      margin: 12px 0;
+      line-height: 2;
+    }
+    .formula .comment { color: #475569; }
+
+    /* ── TABELAS ── */
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; }
+    th {
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 12px;
+      text-align: left;
+      font-weight: 600;
+      font-size: 12px;
+    }
+    td { padding: 8px 12px; border-bottom: 1px solid var(--border); }
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr:hover td { background: #eff6ff; }
+
+    /* ── CÓDIGO ── */
+    pre {
+      background: #0f172a;
+      color: #94a3b8;
+      font-family: var(--mono);
+      font-size: 12px;
+      padding: 18px;
+      border-radius: 10px;
+      overflow-x: auto;
+      margin: 12px 0;
+      line-height: 1.8;
+    }
+    .kw  { color: #c084fc; }
+    .fn  { color: #60a5fa; }
+    .st  { color: #34d399; }
+    .cm  { color: #475569; }
+    .nm  { color: #f59e0b; }
+
+    /* ── PINAGEM ── */
+    .pinagem-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 12px 0;
+    }
+    @media (max-width: 600px) { .pinagem-grid { grid-template-columns: 1fr; } }
+
+    /* ── COLETA DE DADOS ── */
+    .coleta-table td:first-child { font-family: var(--mono); background: #f8fafc; font-weight: 600; }
+
+    /* ── QUESTÕES ── */
+    .questao {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-bottom: 12px;
+    }
+    .questao .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px; height: 26px;
+      background: var(--primary);
+      color: #fff;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 700;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .questao-header { display: flex; align-items: flex-start; gap: 4px; font-weight: 600; margin-bottom: 8px; }
+    .resposta {
+      border: 1px dashed var(--border);
+      min-height: 50px;
+      border-radius: 6px;
+      padding: 8px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* ── BADGE STATUS ── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .badge-ok     { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .badge-psh    { background: #fef9c3; color: #854d0e; border: 1px solid #fde047; }
+    .badge-pshh   { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    /* ── IMPRESSÃO ── */
+    @media print {
+      body { padding: 0; }
+      .no-print { display: none; }
+      section { page-break-inside: avoid; }
+      pre { font-size: 10px; }
+    }
+
+    /* ── RODAPÉ ── */
+    footer {
+      text-align: center;
+      margin-top: 40px;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══ CAPA ══════════════════════════════════════════════════ -->
+<div class="cover">
+  <p class="institution">Instrumentação Industrial · Prática de Laboratório</p>
+  <h1>Medição de Pressão Industrial</h1>
+  <p class="subtitle">Sensor MPX5700AP + Arduino Uno + Display LCD 16×2</p>
+  <div class="cover-meta">
+    <span>Aula: 27/02</span>
+    <span>Sensor: Piezoresistivo Analógico</span>
+    <span>Grandeza: Pressão (kPa)</span>
+    <span>Plataforma: Arduino + Tinkercad</span>
+  </div>
+</div>
+
+<!-- ══ 1. OBJETIVOS ══════════════════════════════════════════ -->
+<section>
+  <h2>🎯 1. Objetivos de Aprendizagem</h2>
+  <div class="box box-obj">
+    <strong>Ao final desta prática, o aluno será capaz de:</strong>
+    <ul>
+      <li>Explicar o princípio de funcionamento de um sensor de pressão piezoresistivo</li>
+      <li>Diferenciar pressão absoluta, relativa (manométrica) e diferencial</li>
+      <li>Converter a saída analógica do sensor em valor de pressão (kPa) usando a equação do datasheet</li>
+      <li>Montar o circuito com Arduino, LCD e LEDs de sinalização no Tinkercad Circuits</li>
+      <li>Analisar criticamente os limiares de alarme PSH e PSHH em contexto de segurança funcional</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ══ 2. FUNDAMENTOS TEÓRICOS ═══════════════════════════════ -->
+<section>
+  <h2>📖 2. Fundamentos Teóricos</h2>
+
+  <h3>2.1 Tipos de Pressão</h3>
+  <table>
+    <thead><tr><th>Tipo</th><th>Definição</th><th>Referência</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Absoluta</strong></td><td>Pressão em relação ao vácuo</td><td>0 kPa (vácuo)</td><td>Pressão atmosférica: 101,3 kPa abs</td></tr>
+      <tr><td><strong>Relativa</strong></td><td>Pressão acima da atmosférica</td><td>Pressão atm.</td><td>Pneu: 200 kPa rel.</td></tr>
+      <tr><td><strong>Diferencial</strong></td><td>Diferença entre dois pontos</td><td>Ponto 1</td><td>ΔP em filtros, venturis</td></tr>
+      <tr><td><strong>Negativa</strong></td><td>Abaixo da pressão atm.</td><td>Pressão atm.</td><td>Sucção de bombas: −50 kPa</td></tr>
+    </tbody>
+  </table>
+
+  <h3>2.2 Sensor MPX5700AP – Funcionamento</h3>
+  <p>O <strong>MPX5700AP</strong> é um sensor <em>piezoresistivo</em> fabricado pela NXP/Freescale. Ele utiliza uma membrana de silício com strain gauges (extensômetros) integrados. Quando a pressão pressiona a membrana, a deformação altera a resistência elétrica e o circuito Wheatstone interno converte essa variação em tensão analógica.</p>
+
+  <div class="box box-info">
+    <strong>Características do MPX5700AP</strong>
+    Faixa: 0 a 700 kPa (absoluto) &nbsp;|&nbsp; Saída: 0,5 V a 4,7 V (Vs = 5 V) &nbsp;|&nbsp; Erro total: ±2,5% FSO &nbsp;|&nbsp; Resp. em frequência: 1 ms
+  </div>
+
+  <h3>2.3 Equação de Conversão</h3>
+  <p>Segundo o datasheet, a tensão de saída segue a relação linear:</p>
+  <div class="formula">
+    <span class="comment">// Tensão → Pressão (Vout em Volts, P em kPa)</span><br/>
+    <span class="kw">P</span> = (Vout − 0.5) × (700 / (4.7 − 0.5))<br/>
+    <span class="kw">P</span> = (Vout − 0.5) × 166.67&nbsp;&nbsp;&nbsp;<span class="comment">// simplificado</span><br/>
+    <br/>
+    <span class="comment">// ADC (10 bits, Vref = 5 V) → Tensão</span><br/>
+    <span class="kw">Vout</span> = ADC × (5.0 / 1023)
+  </div>
+
+  <h3>2.4 Limiares de Alarme</h3>
+  <table>
+    <thead><tr><th>Tag</th><th>Descrição</th><th>Limiar</th><th>Ação</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><span class="badge badge-ok">Normal</span></td>
+        <td>Pressão de operação segura</td>
+        <td>P &lt; 500 kPa</td>
+        <td>LED Verde aceso</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-psh">PSH</span></td>
+        <td>Pressure Switch High – Alarme</td>
+        <td>500 ≤ P &lt; 600 kPa</td>
+        <td>LED Amarelo + aviso no LCD</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-pshh">PSHH</span></td>
+        <td>Intertravamento crítico</td>
+        <td>P ≥ 600 kPa</td>
+        <td>LED Vermelho piscando + LCD "PSHH !!!"</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ 3. MATERIAIS ══════════════════════════════════════════ -->
+<section>
+  <h2>🔧 3. Materiais Necessários</h2>
+  <table>
+    <thead><tr><th>Qtd.</th><th>Componente</th><th>Especificação</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Arduino Uno R3</td><td>Microcontrolador ATmega328P, 5V</td></tr>
+      <tr><td>1</td><td>Sensor MPX5700AP</td><td>Piezoresistivo, 0–700 kPa</td></tr>
+      <tr><td>1</td><td>Display LCD 16×2</td><td>HD44780 compatível, luz de fundo azul</td></tr>
+      <tr><td>1</td><td>Potenciômetro 10 kΩ</td><td>Ajuste de contraste do LCD</td></tr>
+      <tr><td>1</td><td>LED Verde 3 mm</td><td>Normal (OK)</td></tr>
+      <tr><td>1</td><td>LED Amarelo 3 mm</td><td>Alarme PSH</td></tr>
+      <tr><td>1</td><td>LED Vermelho 3 mm</td><td>Intertravamento PSHH</td></tr>
+      <tr><td>3</td><td>Resistor 220 Ω</td><td>¼ W – limitador de corrente dos LEDs</td></tr>
+      <tr><td>1</td><td>Protoboard 830 pontos</td><td>—</td></tr>
+      <tr><td>—</td><td>Cabos jumper macho-macho</td><td>Vários</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ══ 4. PINAGEM / ESQUEMA ═══════════════════════════════════ -->
+<section>
+  <h2>⚡ 4. Esquema de Ligações</h2>
+
+  <div class="pinagem-grid">
+    <table>
+      <thead><tr><th colspan="2">Sensor MPX5700AP → Arduino</th></tr></thead>
+      <tbody>
+        <tr><td>Pino 1 (Vout)</td><td>A0</td></tr>
+        <tr><td>Pino 2 (GND)</td><td>GND</td></tr>
+        <tr><td>Pino 3 (Vs)</td><td>5V</td></tr>
+        <tr><td>Pino 4 (V1)</td><td>Não conectar</td></tr>
+        <tr><td>Pino 5 (V2)</td><td>Não conectar</td></tr>
+        <tr><td>Pino 6 (GND)</td><td>GND</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th colspan="2">LCD 16×2 (modo 4 bits) → Arduino</th></tr></thead>
+      <tbody>
+        <tr><td>VSS (GND)</td><td>GND</td></tr>
+        <tr><td>VDD</td><td>5V</td></tr>
+        <tr><td>V0 (contraste)</td><td>Potenciômetro 10kΩ</td></tr>
+        <tr><td>RS</td><td>D2</td></tr>
+        <tr><td>EN</td><td>D3</td></tr>
+        <tr><td>D4, D5, D6, D7</td><td>D4, D5, D6, D7</td></tr>
+        <tr><td>A (backlight +)</td><td>5V via 220Ω</td></tr>
+        <tr><td>K (backlight −)</td><td>GND</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <table>
+    <thead><tr><th colspan="3">LEDs → Arduino</th></tr></thead>
+    <tbody>
+      <tr><td>LED Verde (ânodo)</td><td>D10</td><td>220 Ω em série → GND</td></tr>
+      <tr><td>LED Amarelo (ânodo)</td><td>D11</td><td>220 Ω em série → GND</td></tr>
+      <tr><td>LED Vermelho (ânodo)</td><td>D12</td><td>220 Ω em série → GND</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box box-warn">
+    <strong>⚠ Atenção – Simulação no Tinkercad</strong>
+    O MPX5700AP pode não estar disponível no Tinkercad. Substitua por um potenciômetro de 10 kΩ em divisor de tensão para simular a variação de 0,5 V a 4,7 V no pino A0. Use a fórmula de conversão normalmente.
+  </div>
+</section>
+
+<!-- ══ 5. CÓDIGO COMPLETO ════════════════════════════════════ -->
+<section>
+  <h2>💻 5. Código Arduino – Explicado</h2>
+
+  <h3>5.1 Configuração das Constantes</h3>
+  <pre><span class="kw">#include</span> &lt;LiquidCrystal.h&gt;
+
+<span class="cm">// Pinos dos componentes</span>
+<span class="kw">const int</span> PIN_SENSOR   = <span class="nm">A0</span>;   <span class="cm">// Saída analógica MPX5700AP</span>
+<span class="kw">const int</span> LED_VERDE    = <span class="nm">10</span>;
+<span class="kw">const int</span> LED_AMARELO  = <span class="nm">11</span>;
+<span class="kw">const int</span> LED_VERMELHO = <span class="nm">12</span>;
+
+<span class="cm">// Limites de conversão (datasheet MPX5700AP)</span>
+<span class="kw">const float</span> V_MIN = <span class="nm">0.5</span>;   <span class="cm">// Tensão para P = 0 kPa</span>
+<span class="kw">const float</span> V_MAX = <span class="nm">4.7</span>;   <span class="cm">// Tensão para P = 700 kPa</span>
+<span class="kw">const float</span> P_MAX = <span class="nm">700.0</span>; <span class="cm">// kPa</span>
+
+LiquidCrystal <span class="fn">lcd</span>(<span class="nm">2</span>, <span class="nm">3</span>, <span class="nm">4</span>, <span class="nm">5</span>, <span class="nm">6</span>, <span class="nm">7</span>);</pre>
+
+  <h3>5.2 Leitura e Conversão</h3>
+  <pre><span class="cm">// Média de 5 amostras → reduz ruído</span>
+<span class="kw">long</span> soma = <span class="nm">0</span>;
+<span class="kw">for</span> (<span class="kw">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">5</span>; i++) {
+  soma += <span class="fn">analogRead</span>(PIN_SENSOR);
+  <span class="fn">delay</span>(<span class="nm">2</span>);
+}
+<span class="kw">int</span> adc = soma / <span class="nm">5</span>;
+
+<span class="cm">// ADC → Tensão (V)</span>
+<span class="kw">float</span> vout = adc * (<span class="nm">5.0</span> / <span class="nm">1023.0</span>);
+
+<span class="cm">// Tensão → Pressão (kPa)  — fórmula inversa do datasheet</span>
+<span class="kw">float</span> pressao = (vout - V_MIN) * (P_MAX / (V_MAX - V_MIN));</pre>
+
+  <h3>5.3 Lógica de Alarme</h3>
+  <pre><span class="kw">if</span> (pressao >= <span class="nm">600.0</span>) {
+  <span class="cm">// PSHH – Intertravamento</span>
+  <span class="fn">digitalWrite</span>(LED_VERMELHO, <span class="kw">HIGH</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"PSHH !!!"</span>);
+} <span class="kw">else if</span> (pressao >= <span class="nm">500.0</span>) {
+  <span class="cm">// PSH – Alarme</span>
+  <span class="fn">digitalWrite</span>(LED_AMARELO, <span class="kw">HIGH</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"PSH !!  "</span>);
+} <span class="kw">else</span> {
+  <span class="cm">// Normal</span>
+  <span class="fn">digitalWrite</span>(LED_VERDE, <span class="kw">HIGH</span>);
+  lcd.<span class="fn">print</span>(<span class="st">"OK      "</span>);
+}</pre>
+</section>
+
+<!-- ══ 6. PROCEDIMENTO ═══════════════════════════════════════ -->
+<section>
+  <h2>📋 6. Procedimento Experimental</h2>
+  <ol>
+    <li><strong>Acesse o Tinkercad Circuits</strong> (<a href="https://www.tinkercad.com/circuits">tinkercad.com/circuits</a>) e crie um novo circuito.</li>
+    <li>Adicione os componentes: <em>Arduino Uno, LCD 16×2, Potenciômetro 10 kΩ (simulando o sensor), 3 LEDs e 3 resistores 220 Ω</em>.</li>
+    <li>Realize as ligações conforme a <strong>Seção 4 (Pinagem)</strong>. Conecte o terminal central do potenciômetro ao pino A0 e os extremos a GND e 5V.</li>
+    <li>Copie o código do arquivo <code>pressao.ino</code> para o editor do Tinkercad.</li>
+    <li>Clique em <strong>"Iniciar Simulação"</strong>.</li>
+    <li>Ajuste o potenciômetro simulando diferentes tensões (0,5 V → 700 kPa; 3,09 V → 380 kPa etc.) e preencha a tabela de coleta de dados.</li>
+    <li>Verifique a resposta dos LEDs nos limiares PSH (500 kPa) e PSHH (600 kPa).</li>
+  </ol>
+
+  <div class="box box-tip">
+    <strong>💡 Dica – Calculando a posição do potenciômetro</strong>
+    Para simular uma pressão P desejada: primeiro calcule Vout = 0.5 + P × (4.2/700), então posicione o potenciômetro para que a tensão no terminal central seja esse valor.
+  </div>
+</section>
+
+<!-- ══ 7. COLETA DE DADOS ════════════════════════════════════ -->
+<section>
+  <h2>📊 7. Tabela de Coleta de Dados</h2>
+
+  <table class="coleta-table">
+    <thead>
+      <tr>
+        <th>Ensaio</th>
+        <th>Tensão Vout (V)<br/><small>Lida no ADC</small></th>
+        <th>ADC<br/><small>(0–1023)</small></th>
+        <th>P Calculada<br/><small>(kPa)</small></th>
+        <th>P Esperada<br/><small>(kPa)</small></th>
+        <th>Erro<br/><small>(%)</small></th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>0.50</td><td>102</td><td>&nbsp;</td><td>0</td><td>&nbsp;</td><td><span class="badge badge-ok">OK</span></td></tr>
+      <tr><td>2</td><td>1.20</td><td>246</td><td>&nbsp;</td><td>116.7</td><td>&nbsp;</td><td><span class="badge badge-ok">OK</span></td></tr>
+      <tr><td>3</td><td>2.10</td><td>430</td><td>&nbsp;</td><td>266.7</td><td>&nbsp;</td><td><span class="badge badge-ok">OK</span></td></tr>
+      <tr><td>4</td><td>3.09</td><td>633</td><td>&nbsp;</td><td>383.3</td><td>&nbsp;</td><td><span class="badge badge-ok">OK</span></td></tr>
+      <tr><td>5</td><td>3.50</td><td>717</td><td>&nbsp;</td><td>450.0</td><td>&nbsp;</td><td><span class="badge badge-ok">OK</span></td></tr>
+      <tr><td>6</td><td>3.89</td><td>797</td><td>&nbsp;</td><td>500.0</td><td>&nbsp;</td><td><span class="badge badge-psh">PSH</span></td></tr>
+      <tr><td>7</td><td>4.20</td><td>860</td><td>&nbsp;</td><td>550.0</td><td>&nbsp;</td><td><span class="badge badge-psh">PSH</span></td></tr>
+      <tr><td>8</td><td>4.46</td><td>914</td><td>&nbsp;</td><td>600.0</td><td>&nbsp;</td><td><span class="badge badge-pshh">PSHH</span></td></tr>
+      <tr><td>9</td><td>4.70</td><td>963</td><td>&nbsp;</td><td>700.0</td><td>&nbsp;</td><td><span class="badge badge-pshh">PSHH</span></td></tr>
+    </tbody>
+  </table>
+  <p style="font-size:12px;color:var(--muted);">* Preencha as colunas em branco durante a prática. Fórmula do erro: Erro (%) = |P_calc − P_esp| / P_esp × 100</p>
+</section>
+
+<!-- ══ 8. QUESTÕES DE ANÁLISE ════════════════════════════════ -->
+<section>
+  <h2>🧠 8. Questões de Análise e Reflexão</h2>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">1</span><span>O sensor MPX5700AP mede pressão <em>absoluta</em>. Se o processo exige medir a pressão <em>manométrica</em> (relativa à atmosfera), como você ajustaria o código ou a leitura?</span></div>
+    <div class="resposta">Resposta:</div>
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">2</span><span>Por que a função de leitura utiliza a média de 5 amostras? Que tipo de interferência elétrica isso ajuda a reduzir?</span></div>
+    <div class="resposta">Resposta:</div>
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">3</span><span>Calcule manualmente a pressão esperada para Vout = 2.80 V usando a equação do datasheet. Confira com o simulador.</span></div>
+    <div class="resposta">Cálculo:</div>
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">4</span><span>Em sistemas SIL (IEC 61511), um único sensor de pressão pode não ser suficiente para acionar um intertravamento. Pesquise o conceito de <em>votação 2oo3</em> e explique por que ele aumenta a confiabilidade.</span></div>
+    <div class="resposta">Resposta:</div>
+  </div>
+
+  <div class="questao">
+    <div class="questao-header"><span class="num">5</span><span>Compare o sensor analógico MPX5700AP com um transmissor de pressão industrial Rosemount 3051 (protocolo HART, 4–20 mA). Cite duas vantagens e duas limitações de cada um.</span></div>
+    <div class="resposta">Resposta:</div>
+  </div>
+</section>
+
+<!-- ══ 9. SEGURANÇA FUNCIONAL ════════════════════════════════ -->
+<section>
+  <h2>🛡️ 9. Conexão com Segurança Funcional</h2>
+  <p>A norma <strong>IEC 61511</strong> define requisitos para sistemas instrumentados de segurança (SIS). Em plantas industriais, transmissores de pressão são frequentemente parte de camadas de proteção (IPL). A tabela abaixo situa o Arduino como ferramenta didática vs. sistemas reais:</p>
+  <table>
+    <thead><tr><th>Característica</th><th>Arduino (didático)</th><th>Sistema SIL-2 Industrial</th></tr></thead>
+    <tbody>
+      <tr><td>Sensor</td><td>MPX5700AP (±2,5%)</td><td>Rosemount 3051 (±0,065%)</td></tr>
+      <tr><td>Protocolo</td><td>ADC interno</td><td>HART / Foundation Fieldbus / PROFIBUS PA</td></tr>
+      <tr><td>Diagnóstico</td><td>Nenhum</td><td>Diagnóstico contínuo (NAMUR NE107)</td></tr>
+      <tr><td>Redundância</td><td>Não (1oo1)</td><td>Triple Redundante (2oo3)</td></tr>
+      <tr><td>Certificação</td><td>Não certificado</td><td>IEC 61511, SIL 2/3</td></tr>
+    </tbody>
+  </table>
+
+  <div class="box box-info">
+    <strong>🔵 Reflexão Final</strong>
+    Todo sistema real de medição de pressão em ambiente crítico (petróleo, gás, farmacêutico) exige redundância de sensores, autodiagnóstico e certificação SIL. O Arduino nos permite entender a lógica do processo, mas os princípios de calibração, linearidade e confiabilidade são universais.
+  </div>
+</section>
+
+<footer>
+  Instrumentação Industrial &nbsp;·&nbsp; Pressão Industrial &nbsp;·&nbsp; Sensor MPX5700AP &nbsp;·&nbsp; 2026
+  &nbsp;&nbsp;|&nbsp;&nbsp;
+  <em>Imprimir: Ctrl + P → Salvar como PDF</em>
+</footer>
+
+</body>
+</html>
